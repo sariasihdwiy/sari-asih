@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal Harian Sari Asih ✨</title>
+    <!-- Menggunakan font lucu dari Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Menggunakan Tailwind CSS untuk styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        softPink: '#FFE5EC',
+                        softBlue: '#E5F0FF',
+                        softGreen: '#E5FFE9',
+                        softPurple: '#F0E5FF',
+                        softYellow: '#FFF5E5',
+                        textDark: '#5D5D5D',
+                        textLight: '#9CA3AF'
+                    },
+                    fontFamily: {
+                        sans: ['Quicksand', 'sans-serif'],
+                        handwriting: ['Caveat', 'cursive'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FDF9F9;
+            background-image: radial-gradient(#FFD1DC 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: #5D5D5D;
+        }
+        
+        /* Animasi lucu saat menambah list */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.9) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .task-item {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            transition: all 0.3s ease;
+        }
+
+        .task-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(255, 182, 193, 0.3);
+        }
+
+        .checkbox-custom:checked + div {
+            background-color: #FFB6C1;
+            border-color: #FFB6C1;
+        }
+
+        .checkbox-custom:checked + div svg {
+            display: block;
+        }
+
+        .task-completed .task-text {
+            text-decoration: line-through;
+            color: #A0A0A0;
+        }
+
+        /* Scrollbar aesthetic */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FDF9F9; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FFD1DC; 
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FFB6C1; 
+        }
+    </style>
+</head>
+<body class="min-h-screen py-10 px-4 flex justify-center items-start">
+
+    <div class="max-w-md w-full bg-white rounded-[2rem] shadow-xl overflow-hidden border-4 border-softPink">
+        
+        <!-- Header -->
+        <div class="bg-softPink p-8 text-center relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-full opacity-50" style="background-image: radial-gradient(#FFB6C1 2px, transparent 2px); background-size: 15px 15px;"></div>
+            <h1 class="font-handwriting text-5xl text-pink-500 mb-2 relative z-10">Sari Asih ✨</h1>
+            <p class="font-medium text-pink-400 relative z-10">What a beautiful day to be productive!</p>
+        </div>
+
+        <!-- Input Section -->
+        <div class="p-6 pb-2">
+            <div class="flex flex-col gap-3">
+                <input type="text" id="taskInput" placeholder="Ketik kegiatanmu di sini... 🌸" 
+                    class="w-full px-4 py-3 rounded-2xl border-2 border-softPink focus:outline-none focus:border-pink-400 focus:ring-4 focus:ring-pink-100 transition-all text-textDark placeholder-pink-300">
+                
+                <div class="flex gap-2">
+                    <select id="categoryInput" class="flex-1 px-4 py-3 rounded-2xl border-2 border-softPink focus:outline-none focus:border-pink-400 text-textDark bg-white cursor-pointer appearance-none">
+                        <option value="rutinitas">📅 Rutinitas</option>
+                        <option value="hobi">🎨 Hobi</option>
+                        <option value="belajar">📚 Belajar</option>
+                        <option value="santai">☕ Waktu Santai</option>
+                    </select>
+                    
+                    <button onclick="addTask()" class="bg-pink-400 hover:bg-pink-500 text-white font-bold py-3 px-6 rounded-2xl transition-all shadow-md hover:shadow-lg transform hover:-translate-y-1 active:translate-y-0">
+                        Tambah ✨
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="px-6 py-4 flex gap-2 overflow-x-auto hide-scroll text-sm" id="filterContainer">
+            <button onclick="filterTasks('semua')" class="filter-btn active px-4 py-1.5 rounded-full bg-pink-400 text-white font-semibold transition-colors whitespace-nowrap">Semua</button>
+            <button onclick="filterTasks('rutinitas')" class="filter-btn px-4 py-1.5 rounded-full bg-softPink text-pink-500 hover:bg-pink-100 font-semibold transition-colors whitespace-nowrap">Rutinitas</button>
+            <button onclick="filterTasks('hobi')" class="filter-btn px-4 py-1.5 rounded-full bg-softBlue text-blue-500 hover:bg-blue-100 font-semibold transition-colors whitespace-nowrap">Hobi</button>
+            <button onclick="filterTasks('belajar')" class="filter-btn px-4 py-1.5 rounded-full bg-softGreen text-green-500 hover:bg-green-100 font-semibold transition-colors whitespace-nowrap">Belajar</button>
+            <button onclick="filterTasks('santai')" class="filter-btn px-4 py-1.5 rounded-full bg-softPurple text-purple-500 hover:bg-purple-100 font-semibold transition-colors whitespace-nowrap">Santai</button>
+        </div>
+
+        <!-- Task List -->
+        <div class="p-6 pt-2">
+            <ul id="taskList" class="space-y-3">
+                <!-- Tasks will be injected here via JS -->
+            </ul>
+            
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden text-center py-10">
+                <div class="text-6xl mb-4">🌻</div>
+                <p class="text-textLight font-medium">Yey! Belum ada kegiatan.<br>Yuk tambahkan jadwal baru, Sari!</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Data structure & Local Storage
+        let tasks = JSON.parse(localStorage.getItem('sari_tasks')) || [];
+        let currentFilter = 'semua';
+
+        // Element references
+        const taskInput = document.getElementById('taskInput');
+        const categoryInput = document.getElementById('categoryInput');
+        const taskList = document.getElementById('taskList');
+        const emptyState = document.getElementById('emptyState');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+
+        // Color mapping for categories
+        const categoryStyles = {
+            'rutinitas': 'bg-softPink text-pink-600',
+            'hobi': 'bg-softBlue text-blue-600',
+            'belajar': 'bg-softGreen text-green-600',
+            'santai': 'bg-softPurple text-purple-600'
+        };
+
+        const categoryEmojis = {
+            'rutinitas': '📅',
+            'hobi': '🎨',
+            'belajar': '📚',
+            'santai': '☕'
+        };
+
+        // Initialize app
+        function init() {
+            if (tasks.length === 0) {
+                // Add default cute tasks for the first time
+                tasks = [
+                    { id: Date.now() + 1, text: 'Minum air putih secukupnya', category: 'rutinitas', completed: false },
+                    { id: Date.now() + 2, text: 'Lanjut ngerjain project merajut', category: 'hobi', completed: false }
+                ];
+                saveTasks();
+            }
+            
+            // Allow pressing 'Enter' to add task
+            taskInput.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    addTask();
+                }
+            });
+
+            renderTasks();
+        }
+
+        // Save to localStorage
+        function saveTasks() {
+            localStorage.setItem('sari_tasks', JSON.stringify(tasks));
+        }
+
+        // Add a new task
+        function addTask() {
+            const text = taskInput.value.trim();
+            const category = categoryInput.value;
+
+            if (text === '') {
+                alert('Sari, jangan lupa isi nama kegiatannya ya! 🌸');
+                return;
+            }
+
+            const newTask = {
+                id: Date.now(),
+                text: text,
+                category: category,
+                completed: false
+            };
+
+            tasks.unshift(newTask); // Add to the top
+            saveTasks();
+            
+            taskInput.value = ''; // Clear input
+            renderTasks();
+        }
+
+        // Delete task
+        function deleteTask(id) {
+            tasks = tasks.filter(task => task.id !== id);
+            saveTasks();
+            renderTasks();
+        }
+
+        // Toggle task completion
+        function toggleTask(id) {
+            tasks = tasks.map(task => {
+                if (task.id === id) {
+                    return { ...task, completed: !task.completed };
+                }
+                return task;
+            });
+            saveTasks();
+            renderTasks();
+        }
+
+        // Filter tasks
+        function filterTasks(category) {
+            currentFilter = category;
+            
+            // Update button styles
+            filterBtns.forEach(btn => {
+                if (btn.innerText.toLowerCase() === category || (category === 'semua' && btn.innerText === 'Semua')) {
+                    btn.classList.replace('bg-softPink', 'bg-pink-400');
+                    btn.classList.replace('text-pink-500', 'text-white');
+                    // Reset others
+                }
+            });
+
+            renderTasks();
+        }
+
+        // Render tasks to the DOM
+        function renderTasks() {
+            taskList.innerHTML = '';
+            
+            let filteredTasks = tasks;
+            if (currentFilter !== 'semua') {
+                filteredTasks = tasks.filter(task => task.category === currentFilter);
+            }
+
+            if (filteredTasks.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            filteredTasks.forEach(task => {
+                const li = document.createElement('li');
+                li.className = `task-item bg-white border-2 border-gray-100 rounded-2xl p-4 flex items-center justify-between gap-3 ${task.completed ? 'task-completed opacity-70 bg-gray-50' : ''}`;
+                
+                const catStyle = categoryStyles[task.category];
+                const catEmoji = categoryEmojis[task.category];
+
+                li.innerHTML = `
+                    <div class="flex items-center gap-3 flex-1 overflow-hidden">
+                        <label class="relative flex items-center cursor-pointer">
+                            <input type="checkbox" class="checkbox-custom opacity-0 absolute h-0 w-0" ${task.completed ? 'checked' : ''} onchange="toggleTask(${task.id})">
+                            <div class="w-6 h-6 border-2 border-pink-300 rounded-lg flex items-center justify-center transition-colors">
+                                <svg class="w-4 h-4 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                        </label>
+                        
+                        <div class="flex flex-col flex-1 overflow-hidden">
+                            <span class="task-text font-semibold text-[15px] truncate transition-all">${task.text}</span>
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-md mt-1 w-max ${catStyle}">${catEmoji} ${task.category.charAt(0).toUpperCase() + task.category.slice(1)}</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="deleteTask(${task.id})" class="text-gray-300 hover:text-red-400 transition-colors p-2 rounded-xl hover:bg-red-50" title="Hapus kegiatan">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>
+                `;
+                
+                taskList.appendChild(li);
+            });
+        }
+
+        // Run setup on load
+        init();
+    </script>
+</body>
+</html>
